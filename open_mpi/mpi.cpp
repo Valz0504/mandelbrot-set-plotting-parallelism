@@ -73,12 +73,13 @@ inline void getColorPalete(double t, unsigned char &r, unsigned char &g, unsigne
 }
 
 // implementasi algorimta nya
-Image mandelbrot(int w, int h, int k, double cR, double cI, double vW)
+Image mandelbrot(int w, int h, int k, double cR, double cI, double vW,
+                 int startRow, int endRow)
 {
-    Image out = makeImage(w, h, 3);
+    Image out = makeImage(w, endRow - startRow, 3);
     double vH = vW * (double)h / (double)w;
 
-    for (int y = 0; y < h; ++y)
+    for (int y = startRow; y < endRow; ++y)
     {
         for (int x = 0; x < w; ++x)
         {
@@ -118,9 +119,10 @@ Image mandelbrot(int w, int h, int k, double cR, double cI, double vW)
                 getColorPalete(t, r, g, b);
             }
 
-            out.at(x, y, 2) = r;
-            out.at(x, y, 1) = g;
-            out.at(x, y, 0) = b;
+            int localY = y - startRow;
+            out.at(x, localY, 2) = r;
+            out.at(x, localY, 1) = g;
+            out.at(x, localY, 0) = b;
         }
     }
     return out;
@@ -170,31 +172,11 @@ int main(int argc, char *argv[])
     int startRow = rank * baseRows + std::min(rank, remainder);
     int endRow = startRow + localRows;
 
+    Image localImage = mandelbrot(w, h, k, cR, cI, vW, startRow, endRow);
+    Image fullImage;
     if (rank == 0)
     {
-        auto t0 = std::chrono::high_resolution_clock::now();
-        Image res = mandelbrot(w, h, k, cR, cI, vW);
-        auto t1 = std::chrono::high_resolution_clock::now();
-        saveJPG(res, outputFile);
-        auto t2 = std::chrono::high_resolution_clock::now();
-
-        auto tProc = std::chrono::duration_cast<std::chrono::milliseconds>(t1 - t0).count();
-        auto tOutput = std::chrono::duration_cast<std::chrono::milliseconds>(t2 - t1).count();
-
-        std::cout << "================ Mandelbrot Fractal Rendering ================\n";
-        std::cout << "Program Type : Serial\n";
-        std::cout << "------------------------------------------------------\n";
-        std::cout << "Width        : " << w << "\n";
-        std::cout << "Height       : " << h << "\n";
-        std::cout << "Max Iteration: " << k << "\n";
-        std::cout << "Center Real  : " << cR << "\n";
-        std::cout << "Center Imag  : " << cI << "\n";
-        std::cout << "View Width   : " << vW << "\n";
-        std::cout << "------------------------------------------------------\n";
-        std::cout << "Timing (ms)\n";
-        std::cout << "  Processing : " << tProc << "\n";
-        std::cout << "  Output     : " << tOutput << "\n";
-        std::cout << "======================================================\n";
+        fullImage = makeImage(w, h, 3);
     }
 
     MPI_Finalize();
