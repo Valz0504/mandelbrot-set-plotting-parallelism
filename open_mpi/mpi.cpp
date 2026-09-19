@@ -35,40 +35,40 @@ void saveJPG(const Image &img, const std::string &f)
 // ganti color palete sesuai dengan yang kalian mau
 inline void getColorPalete(double t, unsigned char &r, unsigned char &g, unsigned char &b)
 {
-    if (t <= 0.15)
+    if (t <= 0.20)
     {
-        double ratio = t / 0.15;
-        r = 255;
-        g = static_cast<unsigned char>(255.0 * (1.0 - 0.20 * ratio));
-        b = static_cast<unsigned char>(255.0 * (1.0 - ratio));
+        double ratio = t / 0.20;
+        r = static_cast<unsigned char>(8.0 + 12.0 * ratio);
+        g = static_cast<unsigned char>(35.0 + 75.0 * ratio);
+        b = static_cast<unsigned char>(18.0 + 35.0 * ratio);
     }
-    else if (t <= 0.33)
+    else if (t <= 0.40)
     {
-        double ratio = (t - 0.15) / 0.18;
-        r = static_cast<unsigned char>(255.0 * (1.0 - 0.47 * ratio));
-        g = static_cast<unsigned char>(255.0 * (0.80 - 0.68 * ratio));
-        b = static_cast<unsigned char>(255.0 * (0.75 * ratio));
+        double ratio = (t - 0.20) / 0.20;
+        r = static_cast<unsigned char>(20.0 + 35.0 * ratio);
+        g = static_cast<unsigned char>(110.0 + 100.0 * ratio);
+        b = static_cast<unsigned char>(53.0 + 20.0 * ratio);
     }
-    else if (t <= 0.67)
+    else if (t <= 0.60)
     {
-        double ratio = (t - 0.33) / 0.34;
-        r = static_cast<unsigned char>(255.0 * 0.53 * (1.0 - ratio));
-        g = static_cast<unsigned char>(255.0 * 0.12 * (1.0 - ratio));
-        b = static_cast<unsigned char>(255.0 * (0.75 - 0.15 * ratio));
+        double ratio = (t - 0.40) / 0.20;
+        r = static_cast<unsigned char>(55.0 + 120.0 * ratio);
+        g = static_cast<unsigned char>(210.0 + 35.0 * ratio);
+        b = static_cast<unsigned char>(73.0 - 43.0 * ratio);
     }
-    else if (t <= 0.85)
+    else if (t <= 0.80)
     {
-        double ratio = (t - 0.67) / 0.18;
-        r = 0;
-        g = static_cast<unsigned char>(255.0 * 0.40 * ratio);
-        b = static_cast<unsigned char>(255.0 * (0.60 + 0.40 * ratio));
+        double ratio = (t - 0.60) / 0.20;
+        r = static_cast<unsigned char>(175.0 + 55.0 * ratio);
+        g = static_cast<unsigned char>(245.0 - 20.0 * ratio);
+        b = static_cast<unsigned char>(30.0 + 40.0 * ratio);
     }
     else
     {
-        double ratio = (t - 0.85) / 0.15;
-        r = static_cast<unsigned char>(255.0 * ratio);
-        g = static_cast<unsigned char>(255.0 * (0.40 + 0.60 * ratio));
-        b = 255;
+        double ratio = (t - 0.80) / 0.20;
+        r = static_cast<unsigned char>(230.0 - 150.0 * ratio);
+        g = static_cast<unsigned char>(225.0 + 30.0 * ratio);
+        b = static_cast<unsigned char>(70.0 + 80.0 * ratio);
     }
 }
 
@@ -181,10 +181,12 @@ int main(int argc, char *argv[])
     std::vector<int> recvCounts;
     std::vector<int> displacements;
 
-    if (rank == 0){
+    if (rank == 0)
+    {
         recvCounts.resize(worldSize);
         displacements.resize(worldSize);
-        for (int currentRank = 0; currentRank < worldSize; ++currentRank){
+        for (int currentRank = 0; currentRank < worldSize; ++currentRank)
+        {
             int currentRows = baseRows + (currentRank < remainder ? 1 : 0);
             int currentStart = currentRank * baseRows + std::min(currentRank, remainder);
             recvCounts[currentRank] = currentRows * w * 3;
@@ -221,7 +223,8 @@ int main(int argc, char *argv[])
         0,
         MPI_COMM_WORLD);
 
-    if (rank == 0){
+    if (rank == 0)
+    {
         auto outputStart = std::chrono::high_resolution_clock::now();
         saveJPG(fullImage, outputFile);
         auto outputEnd = std::chrono::high_resolution_clock::now();
