@@ -179,6 +179,33 @@ int main(int argc, char *argv[])
         fullImage = makeImage(w, h, 3);
     }
 
+    std::vector<int> recvCounts;
+    std::vector<int> displacements;
+
+    if (rank == 0){
+        recvCounts.resize(worldSize);
+        displacements.resize(worldSize);
+        for (int currentRank = 0; currentRank < worldSize; ++currentRank){
+            int currentRows = baseRows + (currentRank < remainder ? 1 : 0);
+            int currentStart = currentRank * baseRows + std::min(currentRank, remainder);
+            recvCounts[currentRank] = currentRows * w * 3;
+            displacements[currentRank] = currentStart * w * 3;
+        }
+    }
+
+    int localCount = localRows * w * 3;
+
+    MPI_Gatherv(
+        localImage.p.data(),
+        localCount,
+        MPI_UNSIGNED_CHAR,
+        rank == 0 ? fullImage.p.data() : nullptr,
+        rank == 0 ? recvCounts.data() : nullptr,
+        rank == 0 ? displacements.data() : nullptr,
+        MPI_UNSIGNED_CHAR,
+        0,
+        MPI_COMM_WORLD);
+
     MPI_Finalize();
     return 0;
 }
