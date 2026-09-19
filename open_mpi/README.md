@@ -1,16 +1,16 @@
 # Parallelization Report — Mandelbrot Set Plotting with MPI
 
 ## Team Information
-- **Team ID:**  
-- **Class:**  
+- **Team ID: alisa_bosconovitch**  
+- **Class: K1**  
 
 ### Members
-| Name      | Student ID |
-|-----------|------------|
-| Name 1    | ID1        |
-| Name 2    | ID2        |
-| Name 3    | ID3        |
-| ...       | ...        |
+| Name                      | Student ID |
+|---------------------------|------------|
+| Kevin Wirya Valerian      | 13524019   |
+| Vincent Rionarlie         | 13524031   |
+| Emilio Justin             | 13524043   |
+| ...                       | ...        |
 
 
 
