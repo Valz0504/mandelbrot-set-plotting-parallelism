@@ -163,6 +163,13 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    int baseRows = h / worldSize;
+    int remainder = h % worldSize;
+
+    int localRows = baseRows + (rank < remainder ? 1 : 0);
+    int startRow = rank * baseRows + std::min(rank, remainder);
+    int endRow = startRow + localRows;
+
     if (rank == 0)
     {
         auto t0 = std::chrono::high_resolution_clock::now();
