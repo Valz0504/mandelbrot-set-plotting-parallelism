@@ -58,3 +58,23 @@ inline void getColorPalete(double t, unsigned char& r, unsigned char& g, unsigne
         b = 255;
     }
 }
+
+int main(int argc,char*argv[]){
+    if (argc < 8) {
+        std::cerr << "Usage: ./mpi <w> <h> <k> <cR> <cI> <vW> <output.jpg>\n";
+        return 1;
+    }
+
+    int w = std::stoi(argv[1]);
+    int h = std::stoi(argv[2]);
+    int k = std::stoi(argv[3]);
+    double cR = std::stod(argv[4]);
+    double cI = std::stod(argv[5]);
+    double vW = std::stod(argv[6]);
+    std::string outputFile = argv[7];
+
+    if (w <= 0 || h <= 0 || k <= 0 || vW <= 0.0) {
+        std::cerr << "Error: w, h, k, and vW must be greater than 0\n";
+        return 1;
+    }
+}
