@@ -172,7 +172,6 @@ int main(int argc, char *argv[])
     int startRow = rank * baseRows + std::min(rank, remainder);
     int endRow = startRow + localRows;
 
-    Image localImage = mandelbrot(w, h, k, cR, cI, vW, startRow, endRow);
     Image fullImage;
     if (rank == 0)
     {
@@ -195,6 +194,9 @@ int main(int argc, char *argv[])
 
     int localCount = localRows * w * 3;
 
+    MPI_Barrier(MPI_COMM_WORLD);
+    double processingStart = MPI_Wtime();
+    Image localImage = mandelbrot(w, h, k, cR, cI, vW, startRow, endRow);
     MPI_Gatherv(
         localImage.p.data(),
         localCount,
@@ -206,7 +208,28 @@ int main(int argc, char *argv[])
         0,
         MPI_COMM_WORLD);
 
-    if(rank==0) saveJPG(fullImage, outputFile);
+    MPI_Barrier(MPI_COMM_WORLD);
+    double processingEnd = MPI_Wtime();
+    double localProcessingTime = processingEnd - processingStart;
+    double processingTime = 0.0;
+    MPI_Reduce(
+        &localProcessingTime,
+        &processingTime,
+        1,
+        MPI_DOUBLE,
+        MPI_MAX,
+        0,
+        MPI_COMM_WORLD);
+
+    if (rank == 0){
+        auto outputStart = std::chrono::high_resolution_clock::now();
+        saveJPG(fullImage, outputFile);
+        auto outputEnd = std::chrono::high_resolution_clock::now();
+        auto tOutput = std::chrono::duration_cast<std::chrono::milliseconds>(outputEnd - outputStart).count();
+        std::cout << "  Processing : " << processingTime * 1000.0 << "\n";
+        std::cout << "  Output     : " << tOutput << "\n";
+    }
+
     MPI_Finalize();
     return 0;
 }
