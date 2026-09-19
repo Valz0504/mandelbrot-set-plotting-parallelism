@@ -206,6 +206,7 @@ int main(int argc, char *argv[])
         0,
         MPI_COMM_WORLD);
 
+    if(rank==0) saveJPG(fullImage, outputFile);
     MPI_Finalize();
     return 0;
 }
