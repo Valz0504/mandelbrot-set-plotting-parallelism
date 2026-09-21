@@ -1,0 +1,17 @@
+================ Mandelbrot Fractal Rendering ================
+Program Type : Open MPI
+MPI Processes: 3
+VM Count     : 3
+VM Hosts     : mpi-master, mpi-worker1, mpi-worker2
+------------------------------------------------------
+Width        : 4096
+Height       : 4096
+Max Iteration: 20000
+Center Real  : 0.275
+Center Imag  : 0
+View Width   : 0.005
+------------------------------------------------------
+Timing (ms)
+  Processing : 1056.36
+  Output     : 29
+======================================================
