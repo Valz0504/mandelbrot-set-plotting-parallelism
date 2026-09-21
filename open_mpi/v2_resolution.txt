@@ -1,2 +1,0 @@
-  Processing : 3089.88
-  Output     : 99
