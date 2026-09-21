@@ -30,32 +30,30 @@ void saveJPG(const Image &img, const std::string &f) {
 
 // ganti color palete sesuai dengan yang kalian mau
 inline void getColorPalete(double t, unsigned char& r, unsigned char& g, unsigned char& b) {
-    if (t <= 0.15) {
-        double ratio = t / 0.15;
-        r = 255;
-        g = static_cast<unsigned char>(255.0 * (1.0 - 0.20 * ratio));
-        b = static_cast<unsigned char>(255.0 * (1.0 - ratio));
-    } else if (t <= 0.33) {
-        double ratio = (t - 0.15) / 0.18;
-        r = static_cast<unsigned char>(255.0 * (1.0 - 0.47 * ratio));
-        g = static_cast<unsigned char>(255.0 * (0.80 - 0.68 * ratio));
-        b = static_cast<unsigned char>(255.0 * (0.75 * ratio));
-    } else if (t <= 0.67) {
-        double ratio = (t - 0.33) / 0.34;
-        r = static_cast<unsigned char>(255.0 * 0.53 * (1.0 - ratio));
-        g = static_cast<unsigned char>(255.0 * 0.12 * (1.0 - ratio));
-        b = static_cast<unsigned char>(255.0 * (0.75 - 0.15 * ratio));
-    } else if (t <= 0.85) {
-        double ratio = (t - 0.67) / 0.18;
-        r = 0;
-        g = static_cast<unsigned char>(255.0 * 0.40 * ratio);
-        b = static_cast<unsigned char>(255.0 * (0.60 + 0.40 * ratio));
-    } else {
-        double ratio = (t - 0.85) / 0.15;
-        r = static_cast<unsigned char>(255.0 * ratio);
-        g = static_cast<unsigned char>(255.0 * (0.40 + 0.60 * ratio));
-        b = 255;
-    }
+    constexpr unsigned char colors[][3] = {
+        {35, 0, 10},
+        {90, 5, 15},
+        {160, 20, 20},
+        {220, 55, 15},
+        {250, 140, 20},
+        {255, 240, 160}
+    };
+    constexpr int lastColor = 5;
+
+    if (t < 0.0) t = 0.0;
+    if (t > 1.0) t = 1.0;
+
+    double scaled = t * lastColor;
+    int index = static_cast<int>(scaled);
+    if (index == lastColor) index = lastColor - 1;
+    double ratio = scaled - index;
+
+    r = static_cast<unsigned char>(colors[index][0] +
+        (colors[index + 1][0] - colors[index][0]) * ratio);
+    g = static_cast<unsigned char>(colors[index][1] +
+        (colors[index + 1][1] - colors[index][1]) * ratio);
+    b = static_cast<unsigned char>(colors[index][2] +
+        (colors[index + 1][2] - colors[index][2]) * ratio);
 }
 
 // implementasi algorimta nya
@@ -66,7 +64,7 @@ Image mandelbrot(int w, int h, int k, double cR, double cI, double vW) {
     for (int y = 0; y < h; ++y) {
         for (int x = 0; x < w; ++x) {
             double cr = cR - vW / 2.0 + ((x + 0.5) / w) * vW;
-            double ci = cI + vW / 2.0 + ((y + 0.5) / h) * vH;
+            double ci = cI + vH / 2.0 - ((y + 0.5) / h) * vH;
 
             int n = 0;
             double zr = 0.0;
@@ -147,5 +145,4 @@ int main(int argc,char*argv[]){
     std::cout << "  Processing : " << tProc   << "\n";
     std::cout << "  Output     : " << tOutput << "\n";
     std::cout << "======================================================\n";
-
 }
