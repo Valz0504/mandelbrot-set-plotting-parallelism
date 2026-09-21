@@ -506,7 +506,21 @@ Results were collected across 2-4 VMs (`mpi-master`, `mpi-worker1`, `mpi-worker2
 
 For short tasks (TC1, TC3), this overhead is a significant fraction of total time. For long tasks (TC4, TC6, TC7), it is negligible. This is why efficiency varies so widely — the fixed network cost is amortized differently across test cases.
 
-### 5.4 Summary
+### 5.4 Overhead and Its Impact on Performance
+
+Several sources of overhead affect the parallel version:
+
+1. **MPI initialization.** `MPI_Init`, `MPI_Comm_rank`, `MPI_Comm_size`, and hostname gathering add fixed startup cost. For short tasks like TC1 (293 ms serial), this is a few milliseconds — already 1-2% of total time.
+
+2. **`MPI_Gatherv` communication.** This is the largest overhead. It transfers the entire image from all processes to rank 0. For TC7 (8192×8192), each of 4 processes sends ~48 MB across the network. This takes measurable time that does not exist in the serial version.
+
+3. **`MPI_Reduce` for timing.** Each process sends its local processing time to rank 0, which takes the maximum. This is a small network transfer but adds up with more processes.
+
+4. **`MPI_Barrier` synchronization.** All processes must reach the barrier before any can proceed. If one process finishes early (due to load imbalance from early-exit pixels), it waits idle at the barrier while slower processes continue.
+
+5. **Multi-VM network latency.** Every MPI call crosses the network. A single-machine setup with shared memory would not have this cost. For short tasks, this overhead is significant. For long tasks, it is negligible.
+
+### 5.5 Summary
 
 MPI parallelization is effective for compute-bound Mandelbrot rendering. The key insight is that **speedup depends on the computation-to-communication ratio**, not just process count or image size. Tests with high zoom levels (TC4, TC6) where most pixels iterate fully achieve near-ideal speedup. Tests with low zoom levels (TC3) where the early-exit check skips most computation achieve poor speedup regardless of process count.
 
@@ -523,6 +537,20 @@ Performance gains depend heavily on the computation-to-communication ratio. Comp
 The main tradeoff is communication overhead. `MPI_Gatherv` transfers the entire image across the network. For large images (TC7: 8192×8192 = 192 MB), this becomes a bottleneck. Adding more processes amplifies both benefits and costs — it helps when there is enough work to justify the overhead, but hurts when the work is small.
 
 In summary, MPI parallelization works well for Mandelbrot rendering when the image is large and the computation per pixel is high. For small or fast-exiting images, the serial version may be preferable.
+
+### 6.1 Was Parallelization Effective?
+
+Yes. All 7 test cases produced byte-identical outputs to the serial version (verified by md5sum). The row-wise distribution correctly splits the workload. `MPI_Gatherv` reassembles the image without data loss or corruption. The parallelization strategy is sound.
+
+### 6.2 Did It Improve Performance Significantly?
+
+Yes. The average speedup is **2.15×** with an average efficiency of **71.6%**. The best case (TC6) achieved **3.02×** speedup with 75.5% efficiency. The worst case (TC3) still achieved **1.42×** speedup despite very low effective computation. For large, compute-bound images, the improvement is substantial.
+
+### 6.3 Tradeoffs Between Computation Speed and Communication Overhead
+
+The main tradeoff is between parallel computation and `MPI_Gatherv` communication. When the image is large and pixels require many iterations (TC4, TC6), the computation time far exceeds the communication time. Speedup is strong.
+
+When the image is small (TC1) or most pixels skip the iteration loop (TC3), the communication overhead becomes a significant fraction of total time. Adding more processes amplifies both the benefits and costs. For these cases, the serial version may be faster.
 
 
 ## 7. Additional Notes
@@ -542,6 +570,18 @@ In summary, MPI parallelization works well for Mandelbrot rendering when the ima
 **Medium images (2160×2160).** Performance depends on `k` and zoom level. High `k` with deep zoom (TC4, TC6) gives excellent speedup. Low effective work (TC3) gives poor speedup.
 
 **Large images (8192×8192).** The gather phase becomes expensive. `MPI_Gatherv` transfers 192 MB across the network. Efficiency drops compared to medium images with similar computation. However, the absolute speedup is still significant for compute-bound cases (TC7: 2.42×).
+
+### 7.3 Further Optimizations
+
+**Pipelined gather.** Instead of waiting for all processes to finish, rank 0 could start receiving rows as soon as each process completes its slice. This overlaps the gather phase with the computation phase.
+
+**Row-level load balancing.** The current implementation assigns equal row counts. But rows near the Mandelbrot set boundary take more iterations. A dynamic scheduler could assign rows on-demand, so faster-finishing processes take more rows.
+
+**Hybrid MPI + OpenMP.** Each MPI process currently uses one thread. Adding `#pragma omp parallel for` on the inner pixel loop would further parallelize within each process. This reduces the number of MPI processes needed and lowers communication overhead.
+
+**Compression before gather.** The image data could be compressed (e.g., RLE or LZ4) before `MPI_Gatherv` and decompressed on rank 0. This trades CPU time for reduced network transfer. Effective when network bandwidth is the bottleneck.
+
+**Process count auto-tuning.** The optimal number of processes depends on the image size and `k`. A pre-run calibration step could test 2, 3, 4 processes and pick the best before the actual computation.
 
 
 ## 8. References
