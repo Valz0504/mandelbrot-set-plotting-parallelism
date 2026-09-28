@@ -1,6 +1,6 @@
 ================ Mandelbrot Fractal Rendering ================
 Program Type : OpenMP
-Thread Count : 8
+Thread Count : 6
 ------------------------------------------------------
 Width        : 8192
 Height       : 8192
@@ -10,6 +10,6 @@ Center Imag  : 0.654
 View Width   : 0.001
 ------------------------------------------------------
 Timing (ms)
-  Processing : 5469
-  Output     : 213
+  Processing : 8733
+  Output     : 216
 ======================================================
