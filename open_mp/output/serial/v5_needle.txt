@@ -1,0 +1,14 @@
+================ Mandelbrot Fractal Rendering ================
+Program Type : Serial
+------------------------------------------------------
+Width        : 4096
+Height       : 4096
+Max Iteration: 20000
+Center Real  : 0.275
+Center Imag  : 0
+View Width   : 0.005
+------------------------------------------------------
+Timing (ms)
+  Processing : 5288
+  Output     : 53
+======================================================
