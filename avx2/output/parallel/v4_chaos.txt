@@ -1,0 +1,15 @@
+================ Mandelbrot Fractal Rendering ================
+Program Type : AVX2
+SIMD Lanes   : 4 (double)
+------------------------------------------------------
+Width        : 2160
+Height       : 2160
+Max Iteration: 15000
+Center Real  : -0.743644
+Center Imag  : 0.131826
+View Width   : 5e-10
+------------------------------------------------------
+Timing (ms)
+  Processing : 152077
+  Output     : 37
+======================================================
