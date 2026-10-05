@@ -350,31 +350,31 @@ The matching files confirm agreement for these seven saved outputs. They do not 
 
 ### 4.2 Performance Comparison
 
-Values are read directly from `output/serial/*.txt` and `output/parallel/*.txt` (1 run each). Both versions use the local x86_64 execution environment on macOS through Rosetta.
+Values are read directly from `output/serial/*.txt` and `output/parallel/*.txt` (1 run each). Both versions ran natively on x86_64 inside the same KVM-virtualized Debian 13 VM described in [Section 7.4](#74-test-environment).
 
 #### Serial Version
 
 | TC | Parameters (w×h, k) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
 |----|----------------------|-----------------------|-------------------|------------------|
-| 1 | 1024×1024, 1000 | 469 | 8 | 477 |
-| 2 | 8192×8192, 500 | 10964 | 471 | 11435 |
-| 3 | 2160×2160, 50000 | 159 | 35 | 194 |
-| 4 | 2160×2160, 15000 | 39894 | 36 | 39930 |
-| 5 | 4096×4096, 20000 | 4808 | 115 | 4923 |
-| 6 | 2160×2160, 30000 | 38615 | 37 | 38652 |
-| 7 | 8192×8192, 20000 | 40227 | 471 | 40698 |
+| 1 | 1024×1024, 1000 | 445 | 9 | 454 |
+| 2 | 8192×8192, 500 | 12048 | 177 | 12225 |
+| 3 | 2160×2160, 50000 | 144 | 18 | 162 |
+| 4 | 2160×2160, 15000 | 37331 | 19 | 37350 |
+| 5 | 4096×4096, 20000 | 4957 | 46 | 5003 |
+| 6 | 2160×2160, 30000 | 35606 | 19 | 35625 |
+| 7 | 8192×8192, 20000 | 39470 | 176 | 39646 |
 
 #### Parallel Version (AVX2)
 
 | TC | Parameters (w×h, k) | Number of SIMD Lanes | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
 |----|----------------------|----------------------|-----------------------|-------------------|------------------|
-| 1 | 1024×1024, 1000 | 4 | 2272 | 18 | 2290 |
-| 2 | 8192×8192, 500 | 4 | 19106 | 500 | 19606 |
-| 3 | 2160×2160, 50000 | 4 | 363 | 34 | 397 |
-| 4 | 2160×2160, 15000 | 4 | 152077 | 37 | 152114 |
-| 5 | 4096×4096, 20000 | 4 | 12276 | 116 | 12392 |
-| 6 | 2160×2160, 30000 | 4 | 145757 | 34 | 145791 |
-| 7 | 8192×8192, 20000 | 4 | 134024 | 493 | 134517 |
+| 1 | 1024×1024, 1000 | 4 | 501 | 9 | 510 |
+| 2 | 8192×8192, 500 | 4 | 13445 | 175 | 13620 |
+| 3 | 2160×2160, 50000 | 4 | 184 | 18 | 202 |
+| 4 | 2160×2160, 15000 | 4 | 34688 | 19 | 34707 |
+| 5 | 4096×4096, 20000 | 4 | 4992 | 46 | 5038 |
+| 6 | 2160×2160, 30000 | 4 | 33950 | 21 | 33971 |
+| 7 | 8192×8192, 20000 | 4 | 38755 | 175 | 38930 |
 
 The parallel table uses **Number of SIMD Lanes** in place of OpenMP's **Number of Threads**. Here, four lanes hold four `double` values within one thread.
 
@@ -387,24 +387,24 @@ Both times below are **Total Time** (processing + output), following the OpenMP 
 
 | TC | Parameters (w×h, k) | SIMD Lanes (n) | Serial (ms) | Parallel (ms) | Speedup | Efficiency |
 |----|----------------------|----------------|-------------|---------------|---------|------------|
-| 1 | 1024×1024, 1000 | 4 | 477 | 2290 | 0.21× | 5.2% |
-| 2 | 8192×8192, 500 | 4 | 11435 | 19606 | 0.58× | 14.6% |
-| 3 | 2160×2160, 50000 | 4 | 194 | 397 | 0.49× | 12.2% |
-| 4 | 2160×2160, 15000 | 4 | 39930 | 152114 | 0.26× | 6.6% |
-| 5 | 4096×4096, 20000 | 4 | 4923 | 12392 | 0.40× | 9.9% |
-| 6 | 2160×2160, 30000 | 4 | 38652 | 145791 | 0.27× | 6.6% |
-| 7 | 8192×8192, 20000 | 4 | 40698 | 134517 | 0.30× | 7.6% |
-| | | **Avg** | | | **0.36×** | **9.0%** |
+| 1 | 1024×1024, 1000 | 4 | 454 | 510 | 0.89× | 22.3% |
+| 2 | 8192×8192, 500 | 4 | 12225 | 13620 | 0.90× | 22.4% |
+| 3 | 2160×2160, 50000 | 4 | 162 | 202 | 0.80× | 20.0% |
+| 4 | 2160×2160, 15000 | 4 | 37350 | 34707 | 1.08× | 26.9% |
+| 5 | 4096×4096, 20000 | 4 | 5003 | 5038 | 0.99× | 24.8% |
+| 6 | 2160×2160, 30000 | 4 | 35625 | 33971 | 1.05× | 26.2% |
+| 7 | 8192×8192, 20000 | 4 | 39646 | 38930 | 1.02× | 25.5% |
+| | | **Avg** | | | **0.96×** | **24.0%** |
 
-The Avg row is the arithmetic mean of the seven per-case ratios, not the ratio of summed runtimes. Processing-only speedups are 0.21×, 0.57×, 0.44×, 0.26×, 0.39×, 0.26×, 0.30×, averaging **0.35×**. Processing-only timing still includes scalar coloring and buffer writes, not just the SIMD iteration loop.
+The Avg row is the arithmetic mean of the seven per-case ratios, not the ratio of summed runtimes. Processing-only speedups are 0.89×, 0.90×, 0.78×, 1.08×, 0.99×, 1.05×, 1.02×, averaging **0.96×**. Processing-only timing still includes scalar coloring and buffer writes, not just the SIMD iteration loop.
 
 The results show:
 
-1. **All speedups are below 1.** AVX2 takes longer than serial in every stored run. Four-lane parallelism is present, but it does not produce a runtime improvement in this environment.
-2. **TC2 (resolution) has the highest total speedup, 0.58×**, while **TC1 (sprint) has the lowest, 0.21×**. Even the highest value still represents a slowdown.
-3. **TC4, TC6, and TC7 have long processing times.** Their output times are small compared with rendering, so JPG saving cannot account for most of the gap between serial and AVX2.
-4. **TC3 (abyss) skips the escape-time loop and smooth coloring through the interior test**, yet AVX2 processing still takes 363 ms versus 159 ms for serial. This shows that scalar smooth coloring cannot be the sole explanation for the slowdown. Coordinate work, interior checks, buffer handling, and execution overhead still remain.
-5. **Coloring and buffer writes do not receive SIMD acceleration.** They limit the potential processing speedup, but their separate runtime contribution has not been measured. The timings cannot establish that coloring is the main bottleneck.
+1. **The outcome is mixed rather than uniformly slower or faster.** AVX2 wins in TC4, TC6, and TC7 and is slower in the other four, but TC5 differs by under 1% (0.99×) while TC1–TC3 run 0.80× to 0.90×. Averaged over the seven cases the speedup is 0.96×, so the two versions are within a few percent of each other overall.
+2. **TC4 (chaos) has the highest total speedup, 1.08×**, while **TC3 (abyss) has the lowest, 0.80×**. Every case stays far below the ideal 4×: efficiency ranges from 20.0% to 26.9%, so at most about a quarter of the theoretical four-lane throughput is realized.
+3. **The cases that improve are the ones with the heaviest iteration load.** TC4, TC6, and TC7 each exceed 33 s of serial processing and gain 7.6%, 4.9%, and 1.8% respectively. TC2 is the exception: it also runs long, but its iteration limit of 500 is the smallest of the long cases, so fixed per-batch vector work makes up a larger share of its runtime. The timings alone do not separate those contributions.
+4. **TC3 (abyss) skips the escape-time loop and smooth coloring through the interior test**, and it is also the worst case: AVX2 processing takes 184 ms versus 144 ms for serial (0.78×). When the vectorized loop has almost nothing to do, per-pixel batch setup, mask handling, and the scalar post-batch path dominate, so SIMD cannot pay for itself.
+5. **Coloring and buffer writes do not receive SIMD acceleration.** They are present in both versions and therefore cap how close the result can get to 4×, but they are not tied to a blanket slowdown any more. Their separate runtime contribution has not been measured, and the timings cannot establish them as the bottleneck.
 
 ## 5. Discussion
 
@@ -418,17 +418,17 @@ The results show:
 
 ### 5.2 Challenges and Unexpected Results
 
-**AVX2 is slower in every stored run.** SIMD instructions alone do not guarantee a faster whole program. The current implementation adds mask management and keeps part of the processing scalar, while the local execution also uses Rosetta.
+**AVX2 wins three runs and loses four.** SIMD instructions alone do not guarantee a faster whole program. The current implementation adds mask management and keeps part of the processing scalar, so the balance depends on how much of each test case the vectorized loop actually covers. In this environment the seven cases average 0.96×, i.e. essentially a tie.
 
 **Coloring and buffer writes remain scalar.** After a batch finishes its escape-time loop, the program colors and writes lane 0, then lane 1, then lane 2, then lane 3. The next batch starts after this loop completes. The `sqrt`, `log`, `log2`, `pow`, palette lookup, and BGR writes therefore still contribute to Processing Time without the four-lane acceleration.
 
 This work could also be parallelized. The current code keeps it scalar to use the original coloring formula directly. OpenMP and MPI cover more of the per-pixel work: each worker performs iteration, coloring, and buffer writes for its assigned rows. In AVX2, only the explicitly vectorized operations receive that treatment.
 
-However, serial performs the same coloring work too. Scalar coloring explains a limit on potential speedup, it does not by itself establish the cause of a slowdown relative to serial. Separate profiling would be needed to identify how much time each stage consumes.
+However, serial performs the same coloring work too. Scalar coloring explains a limit on potential speedup; it does not by itself explain why some cases land above 1× and others below it. Separate profiling would be needed to identify how much time each stage consumes.
 
 **A batch waits for its longest-running pixel.** If three pixels finish after 20 iterations and one needs 1000, the batch continues with only one useful lane. Masks preserve finished pixels' results, but those lanes are not immediately assigned new pixels.
 
-**Applications running in the background may affect timings.** CPU contention, memory pressure, and thermal conditions can change elapsed Processing Time. The logs contain one run per version and no system-load measurements, so their influence cannot be quantified from these results.
+**Applications running in the background may affect timings.** CPU contention, memory pressure, and thermal conditions can change elapsed Processing Time. The runs were also collected inside a KVM VM, where host-side scheduling and stolen time add another source of variation. The logs contain one run per version and no system-load measurements, so their influence cannot be quantified from these results.
 
 ### 5.3 Overhead and Its Impact on Performance
 
@@ -437,13 +437,13 @@ The vector implementation introduces several costs:
 1. **Mask and counter management.** Each iteration checks escape conditions and iteration limits, updates the active mask, blends pixel states, and increments active counters.
 2. **Inactive lanes.** Vector arithmetic still executes across the register even when some pixels have finished. Fewer lanes then produce useful work.
 3. **Vector-to-scalar handoff.** At the end of each batch, final states are stored into arrays for the per-pixel coloring loop.
-4. **Compiler and execution environment.** The documented application builds use no compiler optimization flags, and x86_64 instructions run through Rosetta on Apple Silicon. Both are relevant to interpreting performance; the measurements do not isolate their costs.
+4. **Compiler and execution environment.** The documented application builds use no compiler optimization flags, and the measurements were taken inside a KVM-virtualized VM rather than on bare metal. Both are relevant to interpreting performance; the measurements do not isolate their costs.
 
-These are possible contributors, not independently measured explanations. There is no basis here for attributing the whole slowdown to coloring, Rosetta, or background applications alone.
+These are possible contributors, not independently measured explanations. There is no basis here for attributing the per-case differences to coloring, virtualization, or background applications alone.
 
 ### 5.4 Summary
 
-The implementation applies SIMD correctly for the tested outputs, but the measured runtime is worse than serial. Its four-lane loop covers only part of rendering, and lane imbalance plus vector bookkeeping can reduce the benefit. Scalar coloring and writes deserve further profiling, alongside the vector loop itself.
+The implementation applies SIMD correctly for the tested outputs, and its runtime lands within a few percent of serial: faster in three cases, slower in four, for an average of 0.96×. Its four-lane loop covers only part of rendering, and lane imbalance plus vector bookkeeping keep the result far from the ideal 4×. Scalar coloring and writes deserve further profiling, alongside the vector loop itself.
 
 The OpenMP/MPI reports use different execution setups and build settings, so their absolute times are not a controlled comparison with these AVX2 results.
 
@@ -457,7 +457,7 @@ The SIMD implementation works correctly for all seven supplied test cases: each 
 
 ### 6.2 Did It Improve Performance Significantly?
 
-No. All measured speedups are below 1 in this local environment. Correct SIMD implementation and improved runtime are separate outcomes; this version achieves the former for the tested cases, but not the latter.
+Not significantly. The seven cases average 0.96×, with the best at 1.08× (TC4) and the worst at 0.80× (TC3); no case comes close to the ideal 4×. Correct SIMD implementation and a large runtime improvement are separate outcomes: this version achieves the former for all seven cases and only roughly breaks even on the latter.
 
 ### 6.3 Tradeoffs Between Computation Speed and Overhead
 
@@ -469,7 +469,7 @@ There is no inter-process communication cost. The main implementation tradeoffs 
 
 Measure iteration, coloring, and buffer handling separately in a diagnostic build. Keep the submitted program's required Processing/Output timing split, and use an uninstrumented build for performance comparisons.
 
-Repeat serial and AVX2 runs alternately under similar system conditions, then report median times. A native x86_64 run would also help distinguish the local translated execution from native AVX2 behavior.
+Repeat serial and AVX2 runs alternately under similar system conditions, then report median times. The current logs contain one run per version, so run-to-run variation and VM scheduling noise cannot be separated from the real difference between the two versions.
 
 ### 7.2 Observations on Input Sizes
 
@@ -487,14 +487,16 @@ No `-O1`, `-O2`, `-O3`, `-Ofast`, or similar optimization flags are used in the 
 
 | Item | Value |
 |------|-------|
-| Hardware architecture | Apple Silicon (arm64) |
-| Operating system | macOS 27.0 |
-| Compiler | Apple Clang 21.0.0, invoked through `g++` |
-| OpenCV | 4.13.0, built for x86_64 |
-| Executable architecture | x86_64, executed through Rosetta |
+| Hardware architecture | x86_64 |
+| Operating system | Debian GNU/Linux 13 (trixie), kernel 6.12.107+deb13-amd64 |
+| Virtualization | KVM virtual machine |
+| CPU | Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz, 6 cores, 1 thread per core |
+| Available SIMD | AVX2, AVX-512F, FMA |
+| Compiler | g++ (Debian 14.2.0-19) 14.2.0 |
+| OpenCV | 4.10.0 |
 | SIMD configuration | 256-bit vectors, 4 double-precision lanes |
 | Rendering threads | 1 |
-| Application build flags | AVX2: `-mavx2`; both versions: `-arch x86_64 -std=c++17`, OpenCV linking and runtime library path |
+| Application build flags | AVX2: `-mavx2`; both versions: no optimization flags, OpenCV flags through `pkg-config` |
 | Runs per test case | 1 per version; serial and AVX2 collected in separate sessions |
 | Timing | Internal Processing and Output measurements, in milliseconds |
 
@@ -506,9 +508,7 @@ No `-O1`, `-O2`, `-O3`, `-Ofast`, or similar optimization flags are used in the 
 
 [3] LLVM Project, “lib/Headers/avx2intrin.h file reference,” *Clang Documentation*. [Online]. Available: [AVX2 intrinsic definitions](https://clang.llvm.org/doxygen/avx2intrin_8h.html). [Accessed: Oct. 2, 2026].
 
-[4] Apple Inc., “About the Rosetta translation environment,” *Apple Developer Documentation*. [Online]. Available: [Rosetta translation environment](https://developer.apple.com/documentation/apple-silicon/about-the-rosetta-translation-environment). [Accessed: Oct. 2, 2026].
-
-[5] OpenCV, “Image file reading and writing,” *OpenCV 4.13.0 Documentation*. [Online]. Available: [Image codecs](https://docs.opencv.org/4.13.0/d4/da8/group__imgcodecs.html). [Accessed: Oct. 2, 2026].
+[4] OpenCV, “Image file reading and writing,” *OpenCV 4.10.0 Documentation*. [Online]. Available: [Image codecs](https://docs.opencv.org/4.10.0/d4/da8/group__imgcodecs.html). [Accessed: Oct. 2, 2026].
 
 ## 9. How to Run
 
@@ -525,20 +525,16 @@ g++ -mavx2 avx2.cpp -o avx2 `pkg-config --cflags --libs opencv4`
 
 This is the assignment's compile command, without added compiler optimization flags.
 
-### 9.2 Compile in the Configured macOS Apple Silicon Environment
+### 9.2 Compile in the Recorded Debian VM Environment
 
-For the configured macOS environment with Rosetta and x86_64 OpenCV, run from the repository root:
+The timings in Section 4 were collected in the Debian 13 x86_64 VM listed in Section 7.4 (GCC 14.2.0, OpenCV 4.10.0). On that system, from the repository root:
 
 ```bash
-source "$HOME/.local/share/if3130-avx2/env.sh"
 cd avx2
-
-g++ -mavx2 avx2.cpp -o avx2 \
-  `pkg-config --cflags --libs opencv4` \
-  -arch x86_64 -std=c++17 -Wl,-rpath,"$AVX2_OPENCV/lib"
+g++ -mavx2 avx2.cpp -o avx2 `pkg-config --cflags --libs opencv4`
 ```
 
-On this Mac, `g++` invokes Apple Clang. `-arch x86_64` selects the target architecture, `-std=c++17` selects the language standard, and `-Wl,-rpath,...` locates the matching OpenCV libraries at runtime. These are not compiler optimization flags. The x86_64 executable runs through the configured Rosetta environment.
+This is the same assignment command as in 9.1: `-mavx2` enables AVX2, `pkg-config` supplies the OpenCV include and library paths, and no compiler optimization flags are added.
 
 ### 9.3 Run All AVX2 Test Cases
 
@@ -577,18 +573,10 @@ These commands follow the required interface:
 
 ### 9.4 Reproduce the Serial Baseline
 
-Still inside `avx2/`, compile the original serial source without optimization flags. On a native x86_64 system:
+Still inside `avx2/`, compile the original serial source without optimization flags:
 
 ```bash
 g++ ../serial/serial.cpp -o serial-baseline `pkg-config --cflags --libs opencv4`
-```
-
-For the configured macOS environment, use this alternative:
-
-```bash
-g++ ../serial/serial.cpp -o serial-baseline \
-  `pkg-config --cflags --libs opencv4` \
-  -arch x86_64 -std=c++17 -Wl,-rpath,"$AVX2_OPENCV/lib"
 ```
 
 Then run all seven cases sequentially:
