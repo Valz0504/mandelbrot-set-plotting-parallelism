@@ -9,6 +9,19 @@
 
 using namespace std;
 
+#ifndef CUDA_BLOCK_X
+#define CUDA_BLOCK_X 16
+#endif
+
+#ifndef CUDA_BLOCK_Y
+#define CUDA_BLOCK_Y 16
+#endif
+
+static_assert(CUDA_BLOCK_X > 0 && CUDA_BLOCK_Y > 0,
+    "CUDA block dimensions must be positive");
+static_assert(CUDA_BLOCK_X * CUDA_BLOCK_Y <= 1024,
+    "CUDA block must not exceed 1024 threads");
+
 // image struct
 struct Image {
     int w, h, c;
@@ -59,7 +72,7 @@ __device__ void getColorPalete(double t, unsigned char& r, unsigned char& g, uns
 
 // implementasi algoritmanya menggunakan CUDA
 __global__ void mandelbrotKernel(unsigned char* pixels, int w, int h, int k,
-    double cR, double cI, double vW) {
+    double cR, double cI, double vW, double vH) {
     int x = blockIdx.x * blockDim.x + threadIdx.x;
     int y = blockIdx.y * blockDim.y + threadIdx.y;
 
@@ -67,7 +80,6 @@ __global__ void mandelbrotKernel(unsigned char* pixels, int w, int h, int k,
         return;
     }
 
-    double vH = vW * (double)h / (double)w;
     double cr = cR - vW / 2.0 + ((x + 0.5) / w) * vW;
     double ci = cI + vH / 2.0 - ((y + 0.5) / h) * vH;
 
@@ -108,6 +120,7 @@ __global__ void mandelbrotKernel(unsigned char* pixels, int w, int h, int k,
 Image mandelbrot(int w, int h, int k, double cR, double cI, double vW) {
     Image out = makeImage(w, h, 3);
     size_t imageBytes = static_cast<size_t>(w) * static_cast<size_t>(h) * out.c;
+    double vH = vW * (double)h / (double)w;
 
     unsigned char* devicePixels = nullptr;
     if (cudaMalloc(reinterpret_cast<void**>(&devicePixels), imageBytes) !=
@@ -115,12 +128,13 @@ Image mandelbrot(int w, int h, int k, double cR, double cI, double vW) {
         return Image{};
     }
 
-    dim3 block(16, 16);
+    dim3 block(CUDA_BLOCK_X, CUDA_BLOCK_Y);
     dim3 grid(
         (static_cast<unsigned int>(w) + block.x - 1) / block.x,
         (static_cast<unsigned int>(h) + block.y - 1) / block.y);
 
-    mandelbrotKernel<<<grid, block>>>(devicePixels, w, h, k, cR, cI, vW);
+    mandelbrotKernel<<<grid, block>>>(
+        devicePixels, w, h, k, cR, cI, vW, vH);
 
     if (cudaGetLastError() != cudaSuccess ||
         cudaDeviceSynchronize() != cudaSuccess ||
@@ -173,7 +187,8 @@ int main(int argc, char* argv[]) {
 
     std::cout << "================ Mandelbrot Fractal Rendering ================\n";
     std::cout << "Program Type : CUDA\n";
-    std::cout << "Block Size   : 16x16\n";
+    std::cout << "Block Size   : " << CUDA_BLOCK_X << "x"
+              << CUDA_BLOCK_Y << "\n";
     std::cout << "------------------------------------------------------\n";
     std::cout << "Width        : " << w << "\n";
     std::cout << "Height       : " << h << "\n";
